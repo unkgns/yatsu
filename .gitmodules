@@ -1,0 +1,4 @@
+[submodule "runtime"]
+	path = runtime
+	url = https://github.com/unkgns/runtime.git
+	branch = gns/release/10.0-horiz
