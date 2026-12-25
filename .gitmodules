@@ -21,3 +21,10 @@
 	path = plugins/fmod-sdl/FMOD_SDL
 	url = https://github.com/flibitijibibo/FMOD_SDL.git
 	branch = master
+[submodule "gears/everest/plugins/lua54/lua"]
+	path = gears/everest/plugins/lua54/lua
+	url = https://github.com/lua/lua.git
+[submodule "gears/everest-installer/Everest"]
+	path = gears/everest-installer/Everest
+	url = https://github.com/unkgns/Everest.git
+	branch = gns/yatsu

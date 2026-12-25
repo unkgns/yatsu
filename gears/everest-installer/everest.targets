@@ -1,0 +1,85 @@
+<!-- SPDX-License-Identifier: MIT -->
+<!-- Injected via -p:CustomAfterMicrosoftCommonTargets=... when publishing
+     Celeste.Mod.mm:
+       1. Replaces NLua.Sign.targets' Mono `sn -q -R` post-compile target
+          (NLua enables PublicSign=true for Roslyn).
+       2. Generates stamped copies of Everest.VersionString and EverestBuild<N>
+          under $(IntermediateOutputPath) before CoreCompile, preserving
+          Everest..cctor field order. -->
+<Project>
+  <Target Name="_SignAssembly" />
+
+  <Target Name="_YatsuStampEverestVersion"
+          BeforeTargets="CoreCompile"
+          Condition="'$(MSBuildProjectName)' == 'Celeste.Mod.mm'">
+    <Exec Command="git describe --tags --always --dirty"
+          WorkingDirectory="$(MSBuildProjectDirectory)"
+          ConsoleToMSBuild="true"
+          StandardOutputImportance="Low"
+          IgnoreExitCode="true"
+          Condition="'$(YatsuEverestVersion)' == ''">
+      <Output TaskParameter="ConsoleOutput" PropertyName="_YatsuGitDescribe" />
+    </Exec>
+    <Exec Command="git rev-parse --short HEAD"
+          WorkingDirectory="$(MSBuildProjectDirectory)"
+          ConsoleToMSBuild="true"
+          StandardOutputImportance="Low"
+          IgnoreExitCode="true"
+          Condition="'$(YatsuEverestVersion)' == ''">
+      <Output TaskParameter="ConsoleOutput" PropertyName="_YatsuGitSha" />
+    </Exec>
+
+    <PropertyGroup Condition="'$(YatsuEverestVersion)' == ''">
+      <_YatsuGitSha Condition="'$(_YatsuGitSha)' == ''">unknown</_YatsuGitSha>
+      <_YatsuDirty Condition="$(_YatsuGitDescribe.EndsWith('-dirty'))">-dirty</_YatsuDirty>
+      <_YatsuDescClean>$([System.Text.RegularExpressions.Regex]::Replace('$(_YatsuGitDescribe)', '-dirty$', ''))</_YatsuDescClean>
+      <_YatsuBaseVer>$([System.Text.RegularExpressions.Regex]::Match('$(_YatsuDescClean)', '(?&lt;=^(?:stable-|v)?)[0-9]+\.[0-9]+(?:\.[0-9]+)?').Value)</_YatsuBaseVer>
+      <_YatsuBaseVer Condition="'$(_YatsuBaseVer)' == ''">0.0.0</_YatsuBaseVer>
+      <YatsuEverestVersion>$(_YatsuBaseVer)-yatsu-$(_YatsuGitSha)$(_YatsuDirty)</YatsuEverestVersion>
+    </PropertyGroup>
+
+    <PropertyGroup>
+      <_YatsuBuildNum>$([System.Text.RegularExpressions.Regex]::Match('$(YatsuEverestVersion)', '(?&lt;=^[0-9]+\.)[0-9]+').Value)</_YatsuBuildNum>
+      <_YatsuBuildNum Condition="'$(_YatsuBuildNum)' == ''">0</_YatsuBuildNum>
+      <_YatsuEverestSrcFile>$(MSBuildProjectDirectory)/Mod/Everest/Everest.cs</_YatsuEverestSrcFile>
+      <_YatsuEverestGenFile>$(IntermediateOutputPath)Everest.yatsu.g.cs</_YatsuEverestGenFile>
+      <_YatsuBuildGenFile>$(IntermediateOutputPath)EverestBuild.yatsu.g.cs</_YatsuBuildGenFile>
+      <_YatsuEverestRaw>$([System.IO.File]::ReadAllText('$(_YatsuEverestSrcFile)'))</_YatsuEverestRaw>
+      <_YatsuVersionPattern>(public readonly static string VersionString = ")[^"]*(")</_YatsuVersionPattern>
+      <_YatsuVersionRepl>${1}$(YatsuEverestVersion)${2}</_YatsuVersionRepl>
+      <_YatsuHasPattern>$([System.Text.RegularExpressions.Regex]::IsMatch($(_YatsuEverestRaw), $(_YatsuVersionPattern)))</_YatsuHasPattern>
+      <_YatsuEverestPatched>$([System.Text.RegularExpressions.Regex]::Replace($(_YatsuEverestRaw), $(_YatsuVersionPattern), $(_YatsuVersionRepl)))</_YatsuEverestPatched>
+      <_YatsuBuildClassSrc>namespace Celeste.Mod.Helpers { internal static class EverestBuild$(_YatsuBuildNum) { public static string EverestBuild = "EverestBuild$(_YatsuBuildNum)"%3B } }</_YatsuBuildClassSrc>
+    </PropertyGroup>
+
+    <Error Condition="'$(_YatsuHasPattern)' != 'True'"
+           Text="everest.targets: VersionString initializer not found in $(_YatsuEverestSrcFile)" />
+
+    <Message Importance="High"
+             Text="Yatsu: stamping Everest VersionString = $(YatsuEverestVersion) (EverestBuild$(_YatsuBuildNum))" />
+
+    <WriteLinesToFile File="$(_YatsuEverestGenFile)"
+                      Lines="$([MSBuild]::Escape($(_YatsuEverestPatched)))"
+                      Overwrite="true"
+                      WriteOnlyWhenDifferent="true" />
+    <WriteLinesToFile File="$(_YatsuBuildGenFile)"
+                      Lines="$(_YatsuBuildClassSrc)"
+                      Overwrite="true"
+                      WriteOnlyWhenDifferent="true" />
+
+    <ItemGroup>
+      <Compile Remove="Mod/Everest/Everest.cs;Mod\Everest\Everest.cs" />
+      <Compile Include="$(_YatsuEverestGenFile);$(_YatsuBuildGenFile)" />
+    </ItemGroup>
+  </Target>
+
+  <Target Name="_YatsuWriteEverestVersionStamp"
+          AfterTargets="Publish"
+          DependsOnTargets="_YatsuStampEverestVersion"
+          Condition="'$(MSBuildProjectName)' == 'Celeste.Mod.mm'">
+    <WriteLinesToFile File="$(PublishDir).everest-version"
+                      Lines="$(YatsuEverestVersion)"
+                      Overwrite="true"
+                      WriteOnlyWhenDifferent="true" />
+  </Target>
+</Project>
