@@ -223,11 +223,27 @@ endif()
 add_subdirectory(src)
 
 # ---------------------------------------------------------------------------
+# Plugin options
+# ---------------------------------------------------------------------------
+
+if(YATSU_IS_MIRROR)
+    set(_default_splash OFF)
+else()
+    set(_default_splash ON)
+endif()
+
+option(YATSU_PLUGIN_SPLASH "Link startup splash plugin into gears" ${_default_splash})
+option(YATSU_PLUGIN_DIAG   "Link diagnostic probe plugin into targets" OFF)
+
+# ---------------------------------------------------------------------------
 # Minimal CoreCLR host executable (yatsu.nro / mirror yatsu) & gears
 # ---------------------------------------------------------------------------
 option(YATSU_BUILD_MINIMAL_NRO "Build minimal CoreCLR host executable (yatsu.nro)" ON)
 if(YATSU_BUILD_MINIMAL_NRO)
     set(_minimal_plugins "")
+    if(YATSU_PLUGIN_DIAG)
+        list(APPEND _minimal_plugins yatsu::plugin::diag)
+    endif()
     yatsu_add_nro(yatsu
         TITLE "Yatsu"
         PLUGINS ${_minimal_plugins}

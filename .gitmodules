@@ -2,3 +2,22 @@
 	path = runtime
 	url = https://github.com/unkgns/runtime.git
 	branch = gns/release/10.0-horiz
+[submodule "plugins/sdl3/SDL"]
+	path = plugins/sdl3/SDL
+	url = https://github.com/unkgns/SDL.git
+	branch = gns/yatsu-sdl-3.4
+[submodule "plugins/fna3d/FNA3D"]
+	path = plugins/fna3d/FNA3D
+	url = https://github.com/unkgns/FNA3D.git
+	branch = gns/yatsu
+[submodule "plugins/faudio/FAudio"]
+	path = plugins/faudio/FAudio
+	url = https://github.com/FNA-XNA/FAudio.git
+[submodule "plugins/fauxmod/fauxmod"]
+	path = plugins/fauxmod/fauxmod
+	url = https://github.com/unkgns/fauxmod.git
+	branch = main
+[submodule "plugins/fmod-sdl/FMOD_SDL"]
+	path = plugins/fmod-sdl/FMOD_SDL
+	url = https://github.com/flibitijibibo/FMOD_SDL.git
+	branch = master
