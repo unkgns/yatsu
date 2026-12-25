@@ -1,0 +1,20 @@
+# SPDX-License-Identifier: MIT
+# CMake toolchain for Horizon mirror on native Linux aarch64 (mirror variant)
+cmake_minimum_required(VERSION 3.24)
+
+set(CMAKE_SYSTEM_NAME Linux)
+set(CMAKE_SYSTEM_PROCESSOR aarch64)
+set(YATSU_HORIZ_VARIANT "mirror" CACHE STRING "Horizon variant (nx, ounce, or mirror)" FORCE)
+
+if(NOT DEFINED CMAKE_C_COMPILER AND NOT DEFINED ENV{CC} AND EXISTS "/usr/bin/clang-19")
+    set(CMAKE_C_COMPILER "/usr/bin/clang-19" CACHE FILEPATH "" FORCE)
+endif()
+if(NOT DEFINED CMAKE_CXX_COMPILER AND NOT DEFINED ENV{CXX} AND EXISTS "/usr/bin/clang++-19")
+    set(CMAKE_CXX_COMPILER "/usr/bin/clang++-19" CACHE FILEPATH "" FORCE)
+endif()
+if(NOT DEFINED CMAKE_AR AND EXISTS "/usr/bin/llvm-ar-19")
+    set(CMAKE_AR "/usr/bin/llvm-ar-19" CACHE FILEPATH "" FORCE)
+endif()
+if(NOT DEFINED CMAKE_RANLIB AND EXISTS "/usr/bin/llvm-ranlib-19")
+    set(CMAKE_RANLIB "/usr/bin/llvm-ranlib-19" CACHE FILEPATH "" FORCE)
+endif()

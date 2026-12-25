@@ -1,0 +1,14 @@
+runtime/**
+build*/**
+artifacts/**
+nix/mesa-shims/**
+plugins/sdl3/SDL/**
+plugins/fna3d/FNA3D/**
+plugins/faudio/FAudio/**
+plugins/fauxmod/fauxmod/**
+plugins/fmod-sdl/FMOD_SDL/**
+gears/everest/plugins/lua54/lua/**
+plugins/monomod/asm.i
+plugins/monomod/exhelper_linux_macos_arm64.S
+plugins/splash/startup_splash_bg.h
+plugins/splash/startup_splash_font.h

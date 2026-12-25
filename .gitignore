@@ -1,0 +1,26 @@
+# Build directories and outputs
+/build*/
+/result*
+**/build*/
+**/bin/
+**/obj/
+*.nro
+*.elf
+*.nacp
+*.map
+*.o
+*.d
+*.su
+*.dll
+*.pdb
+*.binlog
+*.zip
+*.swp
+__pycache__/
+
+# Local workspace blobs, test profiles, logs, and notes
+/AGENTS.md
+/artifacts/
+/logs/
+/notes/
+/.claude/
