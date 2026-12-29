@@ -163,7 +163,7 @@ endfunction()
 
 function(yatsu_add_nro target)
     cmake_parse_arguments(PARSE_ARGV 1 NRO
-        "NO_RUNTIME_OVERRIDE;EXCLUDE_FROM_ALL"
+        "NO_RUNTIME_OVERRIDE;EXCLUDE_FROM_ALL;NO_ICU"
         "TITLE;AUTHOR;VERSION;ICON;ROMFS;OUTPUT;CONFIG_NAME"
         "PLUGINS;ROMFS_FILES;ROMFS_DEPENDS"
     )
@@ -178,6 +178,10 @@ function(yatsu_add_nro target)
     if(NRO_NO_RUNTIME_OVERRIDE AND NOT YATSU_EMBED_RUNTIME)
         message(FATAL_ERROR
             "yatsu_add_nro(${target}): NO_RUNTIME_OVERRIDE requires YATSU_EMBED_RUNTIME=ON")
+    endif()
+    if(NRO_NO_ICU AND NOT YATSU_EMBED_RUNTIME)
+        message(FATAL_ERROR
+            "yatsu_add_nro(${target}): NO_ICU requires YATSU_EMBED_RUNTIME=ON")
     endif()
     if(NOT NRO_TITLE)
         set(NRO_TITLE "${target}")
@@ -349,10 +353,18 @@ function(yatsu_add_nro target)
         set(_romfs_arg "")
         set(_romfs_deps "")
         if(YATSU_EMBED_RUNTIME)
-            if(NOT NRO_ROMFS AND NOT NRO_ROMFS_FILES)
+            if(NOT NRO_ROMFS AND NOT NRO_ROMFS_FILES AND NOT NRO_NO_ICU)
                 set(_romfs_arg "--romfs=${YATSU_RUNTIME_ROMFS}")
                 set(_romfs_deps yatsu_runtime_romfs "${YATSU_RUNTIME_ROMFS}")
             else()
+                set(_rt_cmd_args ${YATSU_RUNTIME_ROMFS_BASE_ARGS})
+                set(_rt_cmd_deps ${YATSU_RUNTIME_ROMFS_BASE_DEPS})
+                if(NRO_NO_ICU)
+                    list(APPEND _rt_cmd_args --no-icu)
+                else()
+                    list(APPEND _rt_cmd_args --icu "${YATSU_ICU_DATA}")
+                    list(APPEND _rt_cmd_deps "${YATSU_ICU_DATA}")
+                endif()
                 set(_overlay_args "")
                 set(_overlay_deps "")
                 if(NRO_ROMFS)
@@ -375,11 +387,11 @@ function(yatsu_add_nro target)
                 set(_tgt_romfs_dep "${_tgt_romfs}.d")
                 add_custom_command(
                     OUTPUT "${_tgt_romfs}"
-                    COMMAND "${Python3_EXECUTABLE}" ${YATSU_RUNTIME_ROMFS_ARGS}
+                    COMMAND "${Python3_EXECUTABLE}" ${_rt_cmd_args}
                         ${_overlay_args}
                         --depfile "${_tgt_romfs_dep}"
                         --out "${_tgt_romfs}"
-                    DEPENDS ${YATSU_RUNTIME_ROMFS_DEPS} ${_overlay_deps} ${NRO_ROMFS_DEPENDS}
+                    DEPENDS ${_rt_cmd_deps} ${_overlay_deps} ${NRO_ROMFS_DEPENDS}
                     DEPFILE "${_tgt_romfs_dep}"
                     COMMENT "Building embedded RomFS for ${target}"
                     VERBATIM

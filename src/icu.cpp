@@ -29,12 +29,16 @@ namespace yatsu::icu {
 
 bool init(const char* icudata_path)
 {
-    if (!icudata_path || !icudata_path[0]) return invariant_globalization_enabled();
+    if (invariant_globalization_enabled()) {
+        yatsu_logf("yatsu: ICU bypassed (invariant globalization)\n");
+        return true;
+    }
+    if (!icudata_path || !icudata_path[0]) return false;
 
     FILE* f = std::fopen(icudata_path, "rb");
     if (!f) {
         yatsu_logf("yatsu: failed to open ICU data %s\n", icudata_path);
-        return invariant_globalization_enabled();
+        return false;
     }
 
     std::fseek(f, 0, SEEK_END);
@@ -43,7 +47,7 @@ bool init(const char* icudata_path)
     if (fsz <= 0) {
         std::fclose(f);
         yatsu_logf("yatsu: invalid ICU data size (%ld) for %s\n", fsz, icudata_path);
-        return invariant_globalization_enabled();
+        return false;
     }
 
     auto* data = static_cast<uint8_t*>(std::malloc(static_cast<size_t>(fsz)));
@@ -66,7 +70,7 @@ bool init(const char* icudata_path)
     if (U_FAILURE(status)) {
         yatsu_logf("yatsu: udata_setCommonData failed: %s\n", u_errorName(status));
         std::free(data);
-        return invariant_globalization_enabled();
+        return false;
     }
     g_icu_data = data;
 
@@ -74,7 +78,7 @@ bool init(const char* icudata_path)
     ulocdata_getCLDRVersion(cldr, &status);
     if (U_FAILURE(status)) {
         yatsu_logf("yatsu: ICU CLDR query failed: %s\n", u_errorName(status));
-        return invariant_globalization_enabled();
+        return false;
     }
 
     yatsu_logf(

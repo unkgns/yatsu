@@ -137,6 +137,7 @@ endif()
 # wrench & sharp cutout (Copyright (c) 2019 Everest Team, MIT License).
 yatsu_add_nro(yatsu+everest-installer
     NO_RUNTIME_OVERRIDE
+    NO_ICU
     TITLE "Yatsu Everest Installer"
     VERSION "${_ev_nacp_ver}"
     ICON "icon.jpg"

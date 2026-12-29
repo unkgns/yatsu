@@ -168,21 +168,27 @@ if(YATSU_EMBED_RUNTIME)
         message(FATAL_ERROR "NetCoreAppLibrary.props not found in ${YATSU_CLR_ROOT} or ${PROJECT_SOURCE_DIR}/runtime")
     endif()
 
-    set(YATSU_RUNTIME_ROMFS_ARGS
+    set(YATSU_RUNTIME_ROMFS_BASE_ARGS
         "${PROJECT_SOURCE_DIR}/tools/romfs.py" runtime
         --clr "${YATSU_CLR_ROOT}"
         --tfm "${YATSU_CLR_TFM}"
         --config "${YATSU_CLR_CONFIG}"
         --variant "${YATSU_HORIZ_VARIANT}"
         --corelib "${YATSU_CORELIB_DLL}"
-        --icu "${YATSU_ICU_DATA}"
         --props "${YATSU_NETCOREAPP_PROPS}"
     )
-    set(YATSU_RUNTIME_ROMFS_DEPS
+    set(YATSU_RUNTIME_ROMFS_BASE_DEPS
         "${PROJECT_SOURCE_DIR}/tools/romfs.py"
         "${YATSU_CORELIB_DLL}"
-        "${YATSU_ICU_DATA}"
         "${YATSU_NETCOREAPP_PROPS}"
+    )
+    set(YATSU_RUNTIME_ROMFS_ARGS
+        ${YATSU_RUNTIME_ROMFS_BASE_ARGS}
+        --icu "${YATSU_ICU_DATA}"
+    )
+    set(YATSU_RUNTIME_ROMFS_DEPS
+        ${YATSU_RUNTIME_ROMFS_BASE_DEPS}
+        "${YATSU_ICU_DATA}"
     )
 
     if(YATSU_IS_MIRROR)

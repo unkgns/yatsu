@@ -437,9 +437,16 @@ def _write_depfile(depfile: Path, target: Path, deps: list[Path]) -> None:
 
 
 def _cmd_runtime(args: argparse.Namespace) -> int:
-    icu = Path(args.icu)
-    if not icu.is_file():
-        sys.exit(f"error: missing ICU data file: {icu}")
+    if args.no_icu and args.icu:
+        sys.exit("error: specify either --icu or --no-icu")
+    if not args.no_icu and not args.icu:
+        sys.exit("error: runtime requires --icu <path> or --no-icu")
+
+    icu: Path | None = None
+    if not args.no_icu:
+        icu = Path(args.icu)
+        if not icu.is_file():
+            sys.exit(f"error: missing ICU data file: {icu}")
 
     entries = resolve_core_bcl(
         Path(args.clr),
@@ -449,9 +456,12 @@ def _cmd_runtime(args: argparse.Namespace) -> int:
         corelib=Path(args.corelib),
         props_path=Path(args.props),
     )
-    entries[icu.name] = icu
+    if icu is not None:
+        entries[icu.name] = icu
 
-    dep_inputs: list[Path] = [Path(args.props), Path(args.corelib), icu]
+    dep_inputs: list[Path] = [Path(args.props), Path(args.corelib)]
+    if icu is not None:
+        dep_inputs.append(icu)
 
     for raw_dir in args.overlay_dir:
         ov_dir = Path(raw_dir)
@@ -587,7 +597,8 @@ def main() -> int:
     p_rt.add_argument("--config", default="Release")
     p_rt.add_argument("--variant", default="nx")
     p_rt.add_argument("--corelib", required=True)
-    p_rt.add_argument("--icu", required=True)
+    p_rt.add_argument("--icu", help="Path to icudt*.dat")
+    p_rt.add_argument("--no-icu", action="store_true", help="Omit ICU data. Use with DOTNET_SYSTEM_GLOBALIZATION_INVARIANT=1")
     p_rt.add_argument("--props", required=True)
     p_rt.add_argument("--overlay-dir", action="append", default=[])
     p_rt.add_argument("--overlay-file", action="append", default=[])

@@ -450,16 +450,14 @@ int main(int argc, char* argv[])
                 break;
             }
         }
-        if (icu_path.empty())
-            icu_path =
-                !cfg.icu_data.empty() ? cfg.icu_data : (primary_fw_dir + "/icudt77l.dat");
+        if (icu_path.empty() && !cfg.icu_data.empty()) icu_path = cfg.icu_data;
     }
 
     const std::string layers_joined = join_colon(fw_layers);
     yatsu_logf(
         "yatsu: runtime layers=[%s] icu=%s\n",
         layers_joined.empty() ? "(none)" : layers_joined.c_str(),
-        icu_path.c_str()
+        icu_path.empty() ? "(none)" : icu_path.c_str()
     );
 
     if (!yatsu::icu::init(icu_path.c_str())) {
