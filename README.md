@@ -1,5 +1,7 @@
 # yatsu 八
 
+![yatsu+everest running on Nintendo Switch 2](assets/yatsu+everest_on_switch2.jpg)
+
 yatsu is a modular .NET CoreCLR host with a build-time plugin system for running
 desktop .NET games as homebrew on Nintendo Switch 1/2.
 
